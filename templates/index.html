@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Student Hub</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: Arial; margin: 0; background: #eef2ff; color: #111; }
+body.dark { background: #111827; color: white; }
+body.dark .card { background: #1f2937; }
+body.dark #result { background: #111827; }
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 240px; background: #312e81; color: white; padding: 20px; }
+.menu-btn { display: block; width: 100%; text-align: left; background: transparent; color: white; border: none; padding: 13px; margin: 8px 0; border-radius: 10px; cursor: pointer; font-size: 15px; }
+.menu-btn:hover, .menu-btn.active { background: #4f46e5; }
+.main { flex: 1; padding: 25px; }
+.card { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 5px 20px #ccc; max-width: 900px; margin: auto; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 20px; }
+.tool-card { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; padding: 25px; border-radius: 15px; cursor: pointer; }
+.tool-card h3 { margin: 0 0 8px; }
+textarea, input { width: 100%; padding: 13px; border: 1px solid #aaa; border-radius: 10px; margin: 10px 0; font-size: 15px; }
+textarea { height: 130px; }
+.send { background: #4f46e5; color: white; border: none; padding: 13px 22px; border-radius: 10px; cursor: pointer; margin-right: 8px; }
+#result { background: #f8fafc; border-radius: 10px; padding: 18px; margin-top: 20px; white-space: pre-wrap; line-height: 1.6; display: none; }
+.actions { display: none; margin-top: 12px; }
+.tool { display: none; }
+.tool.active { display: block; }
+.history-item { background: #f8fafc; padding: 15px; border-radius: 10px; margin: 12px 0; white-space: pre-wrap; line-height: 1.6; }
+body.dark .history-item { background: #111827; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <h2>🤖 AI Student Hub</h2>
+    <p>Srimad Andavan College</p>
+    <button class="menu-btn active" onclick="showTool('home', this)">🏠 Home</button>
+    <button class="menu-btn" onclick="showTool('chat', this)">💬 College Chatbot</button>
+    <button class="menu-btn" onclick="showTool('notes', this)">📝 Notes Summarizer</button>
+    <button class="menu-btn" onclick="showTool('quiz', this)">❓ Quiz Generator</button>
+    <button class="menu-btn" onclick="showTool('planner', this)">📅 Study Planner</button>
+    <button class="menu-btn" onclick="showTool('resume', this)">📄 Resume Analyzer</button>
+    <button class="menu-btn" onclick="showTool('history', this); loadHistory()">🕘 My History</button>
+    <button class="menu-btn" onclick="document.body.classList.toggle('dark')">🌙 Dark Mode</button>
+    <button class="menu-btn" onclick="window.location='/logout'">🚪 Logout</button>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <div id="home" class="tool active">
+        <h1>Vanakkam {{ name }}! 👋</h1>
+        <p>Ungal padippuku help panna 5 AI tools ready ah irukku. Onna click pannunga.</p>
+        <div class="grid">
+          <div class="tool-card" onclick="openTool('chat')"><h3>💬 Chatbot</h3><p>College kelvigaluku answer</p></div>
+          <div class="tool-card" onclick="openTool('notes')"><h3>📝 Notes Summary</h3><p>Periya notes, chinna summary</p></div>
+          <div class="tool-card" onclick="openTool('quiz')"><h3>❓ Quiz</h3><p>Topic kudutha kelvigal ready</p></div>
+          <div class="tool-card" onclick="openTool('planner')"><h3>📅 Study Plan</h3><p>Exam ku daily plan</p></div>
+          <div class="tool-card" onclick="openTool('resume')"><h3>📄 Resume Check</h3><p>Score um improvements um</p></div>
+        </div>
+      </div>
+
+      <div id="chat" class="tool">
+        <h2>💬 College Chatbot</h2>
+        <input id="chatInput" placeholder="Ungal kelviya type pannunga...">
+        <button class="send" onclick="askAI('Answer this student question: ' + val('chatInput'))">Ask AI</button>
+        <button class="send" onclick="voiceInput()">🎤 Pesunga</button>
+      </div>
+
+      <div id="notes" class="tool">
+        <h2>📝 Notes Summarizer</h2>
+        <textarea id="notesInput" placeholder="Notes inga paste pannunga..."></textarea>
+        <button class="send" onclick="askAI('Summarize these notes in simple points: ' + val('notesInput'))">Summarize</button>
+      </div>
+
+      <div id="quiz" class="tool">
+        <h2>❓ Quiz Generator</h2>
+        <input id="quizInput" placeholder="Topic: Example Python Basics">
+        <button class="send" onclick="askAI('Create 5 MCQ questions with answers on: ' + val('quizInput'))">Create Quiz</button>
+      </div>
+
+      <div id="planner" class="tool">
+        <h2>📅 Study Planner</h2>
+        <textarea id="plannerInput" placeholder="Subjects, exam days, daily hours sollunga..."></textarea>
+        <button class="send" onclick="askAI('Make a day-wise study plan: ' + val('plannerInput'))">Make Plan</button>
+      </div>
+
+      <div id="resume" class="tool">
+        <h2>📄 Resume Analyzer</h2>
+        <textarea id="resumeInput" placeholder="Resume text paste pannunga..."></textarea>
+        <button class="send" onclick="askAI('Analyze this resume with score out of 10 and improvements: ' + val('resumeInput'))">Analyze</button>
+      </div>
+
+      <div id="history" class="tool">
+        <h2>🕘 My History</h2>
+        <p>Neenga AI kita ketta kelvigal inga save aagum.</p>
+        <div id="historyList"></div>
+      </div>
+
+      <div id="result"></div>
+      <div class="actions" id="actions">
+        <button class="send" onclick="copyResult()">📋 Copy</button>
+        <button class="send" onclick="downloadResult()">⬇️ Download</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function val(id) { return document.getElementById(id).value; }
+
+function showTool(id, btn) {
+  document.querySelectorAll('.tool').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('actions').style.display = 'none';
+}
+
+function openTool(id) { showTool(id, null); }
+
+async function askAI(prompt) {
+  let result = document.getElementById('result');
+  result.style.display = 'block';
+  result.innerText = 'AI yosikkudhu... ⏳';
+  document.getElementById('actions').style.display = 'none';
+
+  let response = await fetch('/chat', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({message: prompt})
+  });
+
+  let data = await response.json();
+  result.innerText = data.reply;
+  document.getElementById('actions').style.display = 'block';
+}
+
+async function loadHistory() {
+  let response = await fetch('/history');
+  let data = await response.json();
+  let list = document.getElementById('historyList');
+
+  if (data.length == 0) {
+    list.innerHTML = '<p>Innum history illa. AI kita oru kelvi kelunga.</p>';
+    return;
+  }
+
+  list.innerHTML = data.map(item =>
+    '<div class="history-item">' +
+    '<b>Kelvi:</b> ' + item.question + '<br><br>' +
+    '<b>AI Answer:</b> ' + item.answer +
+    '</div>'
+  ).join('');
+}
+
+function copyResult() {
+  navigator.clipboard.writeText(document.getElementById('result').innerText);
+  alert('Copy aayiduchu!');
+}
+
+function downloadResult() {
+  let text = document.getElementById('result').innerText;
+  let a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'}));
+  a.download = 'AI-Answer.txt';
+  a.click();
+}
+
+function voiceInput() {
+  let recognition = new webkitSpeechRecognition();
+  recognition.lang = 'en-IN';
+  recognition.onresult = function(event) {
+    document.getElementById('chatInput').value = event.results[0][0].transcript;
+  };
+  recognition.start();
+  alert('Pesunga, kekkudhu... 🎤');
+}
+</script>
+</body>
+</html>
